@@ -29,8 +29,8 @@ h1{font:400 34px/1.05 Anton,Impact,sans-serif;margin:0 0 4px;letter-spacing:.01e
 
 /* card */
 .card{--c:var(--acc);position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);background:#141218;border:2px solid var(--c);border-radius:14px;overflow:hidden;width:100%;max-width:600px}
-.card .art{position:relative;background:#1a1420;overflow:hidden}
-.card .art img{width:100%;height:100%;min-height:220px;object-fit:cover;display:block;transition:filter .4s}
+.card .art{position:relative;background:#1a1420;overflow:hidden;min-height:220px}
+.card .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:filter .4s}
 .card .art .lvl{position:absolute;left:8px;bottom:8px;background:var(--c);color:#fff;font:400 18px/1 Anton,sans-serif;padding:6px 9px;border-radius:7px}
 .card .body{padding:14px 16px;display:grid;gap:9px;align-content:start}
 .name{font:400 32px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
@@ -163,7 +163,12 @@ function paintCard(el, p, s, prev){
   q(".pdt").textContent = `${s.pd}/${s.pdMax}`;
   q(".lvl").textContent = "NV " + s.nivel;
   const arte = p.artes.find(a => a.id === s.arte) || p.artes[0];
-  if (q("img").getAttribute("src") !== arte.arquivo) q("img").src = arte.arquivo;
+  if (q("img").getAttribute("src") !== arte.arquivo) {
+    const im = q("img"), en = arte.enquadramento || p.enquadramento || "50% 10%";
+    im.style.objectPosition = en; im.style.transformOrigin = en;
+    im.style.transform = `scale(${+(arte.zoom || p.zoom) || 1})`;
+    im.src = arte.arquivo;
+  }
   const chips = [];
   if (s.pavor) chips.push(["fear", "Pavor d" + s.pavor]);
   if (s.pv === 0) chips.push(["bad", "0 PV · Teste de Lesão"]);
