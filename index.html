@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa · Ordem Paranormal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Fira+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e0e10;--panel:#17171a;--line:#2c2c33;--ink:#ececf0;--mute:#a7a7ad;--pv:#c8102e;--pd:#9b5cf0;--tmp:#4cc9f0;--acc:#8b3fd9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Fira Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* páginas */
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font:400 34px/1.05 Anton,Impact,sans-serif;margin:0 0 4px;letter-spacing:.01em}
+.state{font-size:13px;color:var(--mute);margin:0 0 16px}
+.state.warn{color:#f0b429}
+.list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:12px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.item b{font:400 22px/1.1 Anton,sans-serif}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{text-decoration:none;border:1px solid var(--line);background:#222129;padding:9px 12px;border-radius:8px;font-size:14px;font-weight:600}
+.links a:hover{border-color:var(--acc)}
+.tip{font-size:14px;color:var(--mute);max-width:70ch}
+
+/* card */
+.card{--c:var(--acc);position:relative;display:grid;grid-template-columns:170px minmax(0,1fr);background:#141218;border:2px solid var(--c);border-radius:14px;overflow:hidden;width:100%;max-width:600px}
+.card .art{position:relative;background:#1a1420;overflow:hidden}
+.card .art img{width:100%;height:100%;min-height:220px;object-fit:cover;display:block;transition:filter .4s}
+.card .art .lvl{position:absolute;left:8px;bottom:8px;background:var(--c);color:#fff;font:400 18px/1 Anton,sans-serif;padding:6px 9px;border-radius:7px}
+.card .body{padding:14px 16px;display:grid;gap:9px;align-content:start}
+.name{font:400 32px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}
+.sub{font-size:13px;color:var(--mute);margin-top:-4px}
+.bar{display:grid;gap:3px}
+.bar .lab{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px}
+.bar .lab b{font:400 22px/1 Anton,sans-serif;letter-spacing:.02em}
+.bar .lab small{color:var(--tmp);font-weight:700;margin-left:6px}
+.track{height:16px;background:#26232c;border-radius:5px;overflow:hidden;display:flex}
+.track i{display:block;height:100%;transition:width .35s ease}
+.pv .fill{background:linear-gradient(90deg,#8e0b21,var(--pv))}
+.pv .tmp{background:var(--tmp)}
+.pd .fill{background:linear-gradient(90deg,#5b2aa6,var(--pd))}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px}
+.chip{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:#2a2033;border:1px solid #4a3560}
+.chip.bad{background:#3a1018;border-color:#7a1a2c}
+.chip.fear{background:#e9e4f7;color:#141218;border-color:#e9e4f7}
+.card.hit{animation:hit .45s}
+@keyframes hit{0%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}100%{transform:none}}
+.card.down .art img{filter:grayscale(1) brightness(.55)}
+@media(max-width:480px){.card{grid-template-columns:110px minmax(0,1fr)}.name{font-size:24px}}
+
+/* painel */
+.painel{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.painel{grid-template-columns:minmax(0,560px) minmax(0,1fr);align-items:start}}
+.ctl{display:grid;gap:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.box h2{font:400 20px/1.1 Anton,sans-serif;margin:0 0 10px;letter-spacing:.02em}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.row .k{width:64px;font-weight:700}
+.btn{min-height:44px;min-width:44px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#222129;cursor:pointer;font-weight:700}
+.btn:hover{border-color:var(--acc)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--tmp);outline-offset:2px}
+.red{background:#3a1018;border-color:#7a1a2c}
+.grn{background:#10301e;border-color:#1f6b3f}
+.pur{background:#2a1b40;border-color:#5b2aa6}
+input[type=number]{width:80px;min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#0e0e10;font-size:16px}
+select{min-height:44px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#0e0e10;font-size:16px}
+.conds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.conds label{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;cursor:pointer;font-size:14px;min-height:40px}
+.conds input{accent-color:var(--acc);width:18px;height:18px}
+.conds label:has(input:checked){background:#2a2033;border-color:var(--acc)}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+details summary{cursor:pointer;font-weight:700;min-height:32px}
+.dis{opacity:.5;pointer-events:none}
+.back{display:inline-block;margin-bottom:12px;font-size:14px;color:var(--mute)}
+
+/* overlay (OBS): fundo transparente */
+body.ov{background:transparent}
+body.ov .wrap{max-width:none;padding:10px;margin:0}
+.equipe{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.equipe .card{max-width:520px;flex:1 1 420px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="state">Carregando…</p></div>
+
+<script src="config.js"></script>
+<script src="personagens.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+{
+const CONDS = ["Agarrado","Asfixiado","Atordoado","Caído","Cego","Confuso","Debilitado","Desprevenido","Distraído","Enfraquecido","Enjoado","Exausto","Fatigado","Fustigado","Inconsciente","Invisível","Lento","Ofuscado","Paralisado","Sangrando","Surdo"];
+const P = window.PERSONAGENS || [];
+const byId = id => P.find(p => p.id === id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app = document.getElementById("app");
+
+function base(p){ return {nivel:p.nivel, pv:p.pvMax, pvMax:p.pvMax, pd:p.pdMax, pdMax:p.pdMax, temp:0, pavor:0, conds:[], arte:p.artes[0].id}; }
+function norm(p, v){ const s = {...base(p), ...(v || {})}; if (!Array.isArray(s.conds)) s.conds = Object.values(s.conds || {}); return s; }
+
+/* ---------- armazenamento: Firebase ou demonstração ---------- */
+const cfg = window.FIREBASE_CONFIG || {};
+const online = !!(cfg.databaseURL && window.firebase);
+let db = null;
+if (online) { firebase.initializeApp(cfg); db = firebase.database(); }
+const demoKey = id => "mesa-demo-" + id;
+const bc = ("BroadcastChannel" in window) ? new BroadcastChannel("mesa-demo") : null;
+const demoSubs = {};
+function readDemo(p){ try { return norm(p, JSON.parse(localStorage.getItem(demoKey(p.id)))); } catch { return base(p); } }
+if (bc) bc.onmessage = e => (demoSubs[e.data] || []).forEach(f => f());
+addEventListener("storage", e => { const id = (e.key || "").replace("mesa-demo-", ""); (demoSubs[id] || []).forEach(f => f()); });
+
+function watch(p, cb){
+  if (online) {
+    const ref = db.ref("mesa/" + p.id);
+    const h = ref.on("value", snap => cb(norm(p, snap.val())), err => status("Sem acesso ao banco: " + err.message, true));
+    return () => ref.off("value", h);
+  }
+  const f = () => cb(readDemo(p));
+  (demoSubs[p.id] = demoSubs[p.id] || []).push(f); f();
+  return () => {};
+}
+function change(p, fn){
+  if (online) {
+    return db.ref("mesa/" + p.id).transaction(cur => fn(norm(p, cur))).catch(e => status("Não salvou: " + e.message, true));
+  }
+  const next = fn(readDemo(p));
+  try { localStorage.setItem(demoKey(p.id), JSON.stringify(next)); } catch {}
+  (demoSubs[p.id] || []).forEach(f => f()); if (bc) bc.postMessage(p.id);
+  return Promise.resolve();
+}
+function status(t, warn){ const el = document.getElementById("st"); if (el) { el.textContent = t; el.classList.toggle("warn", !!warn); } }
+const modeText = () => online ? "Ao vivo: as mudanças chegam a todos que estão com o link aberto."
+  : "Modo demonstração: falta preencher o config.js. Os valores ficam só neste navegador.";
+
+/* ---------- card ---------- */
+function cardHTML(p){
+  return `<section class="card" style="--c:${esc(p.cor)}" data-id="${esc(p.id)}" aria-label="${esc(p.nome)}">
+    <div class="art"><img alt="Retrato de ${esc(p.nome)}" style="object-position:${esc(p.enquadramento || "50% 10%")};transform-origin:${esc(p.enquadramento || "50% 10%")};transform:scale(${+p.zoom || 1})"><span class="lvl"></span></div>
+    <div class="body">
+      <div class="name">${esc(p.nome)}</div>
+      <div class="sub">${esc(p.sub)}</div>
+      <div class="bar pv"><div class="lab"><span>PV</span><span><b class="pvt"></b><small class="tmpt"></small></span></div><div class="track"><i class="fill pvf"></i><i class="tmp tmpf"></i></div></div>
+      <div class="bar pd"><div class="lab"><span>PD</span><b class="pdt"></b></div><div class="track"><i class="fill pdf"></i></div></div>
+      <div class="chips"></div>
+    </div></section>`;
+}
+function paintCard(el, p, s, prev){
+  const q = c => el.querySelector(c);
+  const tot = Math.max(1, s.pvMax) + (s.temp || 0);
+  q(".pvf").style.width = (100 * s.pv / tot) + "%";
+  q(".tmpf").style.width = (100 * (s.temp || 0) / tot) + "%";
+  q(".pvt").textContent = `${s.pv}/${s.pvMax}`;
+  q(".tmpt").textContent = s.temp > 0 ? `+${s.temp}` : "";
+  q(".pdf").style.width = (100 * s.pd / Math.max(1, s.pdMax)) + "%";
+  q(".pdt").textContent = `${s.pd}/${s.pdMax}`;
+  q(".lvl").textContent = "NV " + s.nivel;
+  const arte = p.artes.find(a => a.id === s.arte) || p.artes[0];
+  if (q("img").getAttribute("src") !== arte.arquivo) q("img").src = arte.arquivo;
+  const chips = [];
+  if (s.pavor) chips.push(["fear", "Pavor d" + s.pavor]);
+  if (s.pv === 0) chips.push(["bad", "0 PV · Teste de Lesão"]);
+  else if (s.pv * 2 <= s.pvMax) chips.push(["bad", "Machucado"]);
+  if (s.pd === 0) chips.push(["bad", "0 PD · Teste de Trauma"]);
+  s.conds.forEach(c => chips.push(["", c]));
+  const box = q(".chips"); box.textContent = "";
+  chips.forEach(([k, t]) => { const sp = document.createElement("span"); sp.className = "chip " + k; sp.textContent = t; box.append(sp); });
+  el.classList.toggle("down", s.pv === 0);
+  if (prev && (s.pv < prev.pv || (s.temp || 0) < (prev.temp || 0))) { el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); }
+}
+
+/* ---------- telas ---------- */
+let stop = [];
+function clear(){ stop.forEach(f => f()); stop = []; }
+
+function home(){
+  document.body.classList.remove("ov");
+  const url = location.href.split("#")[0];
+  app.innerHTML = `<h1>Mesa · Ordem Paranormal</h1><p class="state" id="st"></p>
+    <p class="tip">O <b>painel</b> é para o jogador atualizar a ficha. O <b>overlay</b> vai no OBS como fonte Navegador (fundo transparente).</p>
+    <div class="list">${P.map(p => `<div class="item"><b>${esc(p.nome)}</b><div class="links">
+      <a href="#p-${esc(p.id)}">Painel</a><a href="#o-${esc(p.id)}">Overlay</a></div></div>`).join("")}
+      <div class="item"><b>Equipe</b><div class="links"><a href="#equipe">Overlay da equipe</a></div></div></div>
+    <p class="tip" style="margin-top:16px">Links para o OBS: <br>${P.map(p => esc(url + "#o-" + p.id)).join("<br>")}<br>${esc(url + "#equipe")}</p>`;
+  status(modeText(), !online);
+}
+
+function overlay(ids){
+  document.body.classList.add("ov");
+  app.innerHTML = `<div class="equipe">${ids.map(id => cardHTML(byId(id))).join("")}</div>`;
+  ids.forEach(id => {
+    const p = byId(id), el = app.querySelector(`[data-id="${CSS.escape(id)}"]`); let prev = null;
+    stop.push(watch(p, s => { paintCard(el, p, s, prev); prev = s; }));
+  });
+}
+
+function painel(p){
+  document.body.classList.remove("ov");
+  app.innerHTML = `<a class="back" href="#">← Mesa</a><p class="state" id="st"></p>
+  <div class="painel">${cardHTML(p)}
+   <div class="ctl" id="ctl">
+    <div class="box"><h2>Vida e determinação</h2>
+      <div class="row"><span class="k">Valor</span><input type="number" id="amt" min="1" max="99" value="1" aria-label="Quantidade"></div>
+      <div class="row"><span class="k">PV</span><button class="btn red" data-a="dano">Dano</button><button class="btn grn" data-a="cura">Cura</button></div>
+      <div class="row"><span class="k">PD</span><button class="btn red" data-a="pd-">Perde</button><button class="btn grn" data-a="pd+">Recupera</button></div>
+      <div class="row"><span class="k">Temp.</span><button class="btn pur" data-a="tmp+">+ PV temp.</button><button class="btn" data-a="tmp0">Zerar temp.</button></div>
+      <p class="note">O dano sai primeiro dos PV temporários, depois dos PV.</p></div>
+    <div class="box"><h2>Medo e condições</h2>
+      <div class="row"><span class="k">Pavor</span><select id="pavor" aria-label="Dado de pavor"><option value="0">Sem pavor</option><option value="6">d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
+      <div class="conds" id="conds">${CONDS.map(c => `<label><input type="checkbox" value="${esc(c)}">${esc(c)}</label>`).join("")}</div>
+      <p class="note">Machucado aparece sozinho com metade dos PV ou menos.</p></div>
+    <div class="box"><h2>Ficha</h2>
+      ${p.artes.length > 1 ? `<div class="row"><span class="k">Arte</span><select id="arte" aria-label="Arte">${p.artes.map(a => `<option value="${esc(a.id)}">${esc(a.nome)}</option>`).join("")}</select></div>` : ""}
+      <details style="margin-top:12px"><summary>Máximos e nível</summary>
+        <div class="row" style="margin-top:10px"><span class="k">PV máx</span><input type="number" id="pvMax" min="1" max="999"></div>
+        <div class="row"><span class="k">PD máx</span><input type="number" id="pdMax" min="1" max="999"></div>
+        <div class="row"><span class="k">Nível</span><input type="number" id="nivel" min="1" max="10"></div>
+        <div class="row"><button class="btn" id="salvar">Salvar máximos</button><button class="btn grn" id="cheio">Recuperar tudo</button></div>
+      </details></div>
+   </div></div>`;
+  status(modeText(), !online);
+  const $ = id => document.getElementById(id), el = app.querySelector(".card");
+  let prev = null, cur = base(p);
+  const ctl = $("ctl"); if (online) ctl.classList.add("dis");
+  stop.push(watch(p, s => {
+    cur = s; ctl.classList.remove("dis"); paintCard(el, p, s, prev); prev = s;
+    $("pavor").value = String(s.pavor || 0);
+    if ($("arte")) $("arte").value = s.arte;
+    document.querySelectorAll("#conds input").forEach(i => { i.checked = s.conds.includes(i.value); });
+    for (const k of ["pvMax","pdMax","nivel"]) if (document.activeElement !== $(k)) $(k).value = s[k];
+  }));
+  const n = () => clamp($("amt").value, 1, 999);
+  const act = {
+    "dano": s => { let d = n(); const t = Math.min(s.temp || 0, d); d -= t; return {...s, temp:(s.temp || 0) - t, pv:clamp(s.pv - d, 0, s.pvMax)}; },
+    "cura": s => ({...s, pv:clamp(s.pv + n(), 0, s.pvMax)}),
+    "pd-": s => ({...s, pd:clamp(s.pd - n(), 0, s.pdMax)}),
+    "pd+": s => ({...s, pd:clamp(s.pd + n(), 0, s.pdMax)}),
+    "tmp+": s => ({...s, temp:clamp((s.temp || 0) + n(), 0, 999)}),
+    "tmp0": s => ({...s, temp:0})
+  };
+  app.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => change(p, act[b.dataset.a])));
+  $("pavor").addEventListener("change", e => change(p, s => ({...s, pavor:+e.target.value})));
+  if ($("arte")) $("arte").addEventListener("change", e => change(p, s => ({...s, arte:e.target.value})));
+  $("conds").addEventListener("change", e => { const c = e.target.value, on = e.target.checked;
+    change(p, s => ({...s, conds: on ? [...new Set([...s.conds, c])] : s.conds.filter(x => x !== c)})); });
+  $("salvar").addEventListener("click", () => { const pvMax = clamp($("pvMax").value, 1, 999), pdMax = clamp($("pdMax").value, 1, 999), nivel = clamp($("nivel").value, 1, 10);
+    change(p, s => ({...s, pvMax, pdMax, nivel, pv:Math.min(s.pv, pvMax), pd:Math.min(s.pd, pdMax)})); });
+  $("cheio").addEventListener("click", () => change(p, s => ({...s, pv:s.pvMax, pd:s.pdMax, temp:0, pavor:0, conds:[]})));
+}
+
+function route(){
+  clear();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "equipe") return overlay(P.map(p => p.id));
+  const m = /^([po])-(.+)$/.exec(h);
+  if (m && byId(m[2])) return m[1] === "p" ? painel(byId(m[2])) : overlay([m[2]]);
+  home();
+}
+addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>

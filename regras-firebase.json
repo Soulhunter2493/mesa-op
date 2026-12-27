@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "mesa": {
+      ".read": true,
+      "$personagem": {
+        ".write": true,
+        ".validate": "newData.hasChildren(['pv', 'pd', 'pvMax', 'pdMax'])"
+      }
+    }
+  }
+}
