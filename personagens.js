@@ -4,6 +4,9 @@
 // cor: cor de destaque do card.
 // enquadramento: ponto da arte que fica no centro do recorte.
 // zoom: 1 = arte inteira; maior = mais perto do rosto.
+// recurso: barra do perfil. Executor = { tipo: "impeto" }, Analista = { tipo: "analise" }.
+//   O tamanho segue o nível (Ímpeto 5, ou 7 no nível 6+; Análise máx. 4, ou 6 no nível 6+).
+//   gastos: gastos extras de Ímpeto só daquele personagem.
 // Uma arte pode ter enquadramento e zoom próprios (veja o carcará do Lázaro).
 window.PERSONAGENS = [
   {
@@ -24,6 +27,7 @@ window.PERSONAGENS = [
     sub: "Executor · Ferreiro de Guerra",
     nivel: 3, pvMax: 22, pdMax: 10,
     cor: "#c8692a",
+    recurso: { tipo: "impeto" },
     artes: [ { id: "retrato", nome: "Retrato", arquivo: "img/arthur.webp" } ],
     enquadramento: "58% 0%", zoom: 1.25
   },
@@ -33,6 +37,7 @@ window.PERSONAGENS = [
     sub: "Analista · Médica Herbalista",
     nivel: 3, pvMax: 15, pdMax: 15,
     cor: "#d4a72c",
+    recurso: { tipo: "analise" },
     artes: [ { id: "retrato", nome: "Retrato", arquivo: "img/diana.webp" } ],
     enquadramento: "45% 12%", zoom: 1.6
   },
@@ -51,6 +56,7 @@ window.PERSONAGENS = [
     sub: "Executor · Atirador de Elite",
     nivel: 3, pvMax: 15, pdMax: 17,
     cor: "#c4202f",
+    recurso: { tipo: "impeto", gastos: [ { n: 5, nome: "Sangria" } ] },
     artes: [
       { id: "retrato", nome: "Retrato", arquivo: "img/lazaro.webp" },
       { id: "carcara", nome: "O carcará", arquivo: "img/lazaro-carcara.webp", enquadramento: "72% 14%", zoom: 1.5 }

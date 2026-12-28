@@ -44,6 +44,18 @@ h1{font:400 34px/1.05 Anton,Impact,sans-serif;margin:0 0 4px;letter-spacing:.01e
 .pv .fill{background:linear-gradient(90deg,#8e0b21,var(--pv))}
 .pv .tmp{background:var(--tmp)}
 .pd .fill{background:linear-gradient(90deg,#5b2aa6,var(--pd))}
+.rec{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.rec .pips{display:flex;gap:5px}
+.rec .pips i{width:22px;height:12px;border-radius:4px;background:#26232c;border:1px solid #3a3642;transition:background .25s}
+.rec.impeto .pips i.on{background:#f0b429;border-color:#f0b429}
+.rec.analise .pips i{width:16px;height:16px;border-radius:50%}
+.rec.analise .pips i.on{background:#5fd4ff;border-color:#5fd4ff}
+.rec b{font:400 18px/1 Anton,sans-serif;margin-left:auto}
+.pipbtn{display:flex;gap:6px;flex-wrap:wrap}
+.pipbtn button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#222129;cursor:pointer;font-weight:700}
+.pipbtn button.on{background:#f0b429;color:#141218;border-color:#f0b429}
+.pipbtn.analise button{border-radius:50%}
+.pipbtn.analise button.on{background:#5fd4ff;border-color:#5fd4ff}
 .chips{display:flex;flex-wrap:wrap;gap:6px;min-height:26px}
 .chip{font-size:13px;font-weight:600;padding:3px 9px;border-radius:999px;background:#2a2033;border:1px solid #4a3560}
 .chip.bad{background:#3a1018;border-color:#7a1a2c}
@@ -82,7 +94,7 @@ details summary{cursor:pointer;font-weight:700;min-height:32px}
 /* overlay (OBS): fundo transparente */
 body.ov{background:transparent}
 body.ov .wrap{max-width:none;padding:10px;margin:0}
-.equipe{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.equipe{display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
 .equipe .card{max-width:520px;flex:1 1 420px}
 </style>
 </head>
@@ -102,8 +114,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app = document.getElementById("app");
 
-function base(p){ return {nivel:p.nivel, pv:p.pvMax, pvMax:p.pvMax, pd:p.pdMax, pdMax:p.pdMax, temp:0, pavor:0, conds:[], arte:p.artes[0].id}; }
-function norm(p, v){ const s = {...base(p), ...(v || {})}; if (!Array.isArray(s.conds)) s.conds = Object.values(s.conds || {}); return s; }
+const REC = {
+  impeto: {nome:"Ímpeto", max:n => n >= 6 ? 7 : 5},
+  analise:{nome:"Análise", max:n => n >= 6 ? 6 : 4, ganho:n => n >= 6 ? 3 : 2}
+};
+const recMax = (p, s) => p.recurso ? REC[p.recurso.tipo].max(s.nivel) : 0;
+function base(p){ return {rec:0, nivel:p.nivel, pv:p.pvMax, pvMax:p.pvMax, pd:p.pdMax, pdMax:p.pdMax, temp:0, pavor:0, conds:[], arte:p.artes[0].id}; }
+function norm(p, v){ const s = {...base(p), ...(v || {})}; if (!Array.isArray(s.conds)) s.conds = Object.values(s.conds || {}); s.rec = clamp(s.rec, 0, recMax(p, s)); return s; }
 
 /* ---------- armazenamento: Firebase ou demonstração ---------- */
 const cfg = window.FIREBASE_CONFIG || {};
@@ -149,6 +166,7 @@ function cardHTML(p){
       <div class="sub">${esc(p.sub)}</div>
       <div class="bar pv"><div class="lab"><span>PV</span><span><b class="pvt"></b><small class="tmpt"></small></span></div><div class="track"><i class="fill pvf"></i><i class="tmp tmpf"></i></div></div>
       <div class="bar pd"><div class="lab"><span>PD</span><b class="pdt"></b></div><div class="track"><i class="fill pdf"></i></div></div>
+      ${p.recurso ? `<div class="rec ${esc(p.recurso.tipo)}"><span>${p.recurso.tipo === "impeto" ? "ÍMPETO" : "ANÁLISE"}</span><span class="pips"></span><b class="rect"></b></div>` : ""}
       <div class="chips"></div>
     </div></section>`;
 }
@@ -162,6 +180,10 @@ function paintCard(el, p, s, prev){
   q(".pdf").style.width = (100 * s.pd / Math.max(1, s.pdMax)) + "%";
   q(".pdt").textContent = `${s.pd}/${s.pdMax}`;
   q(".lvl").textContent = "NV " + s.nivel;
+  if (p.recurso) { const mx = recMax(p, s), box = q(".rec .pips");
+    if (box.children.length !== mx) box.innerHTML = "<i></i>".repeat(mx);
+    [...box.children].forEach((x, i) => x.classList.toggle("on", i < s.rec));
+    q(".rect").textContent = `${s.rec}/${mx}`; }
   const arte = p.artes.find(a => a.id === s.arte) || p.artes[0];
   if (q("img").getAttribute("src") !== arte.arquivo) {
     const im = q("img"), en = arte.enquadramento || p.enquadramento || "50% 10%";
@@ -206,6 +228,20 @@ function overlay(ids){
   });
 }
 
+function recBox(p){
+  const t = p.recurso.tipo, ex = (p.recurso.gastos || []);
+  if (t === "impeto") return `<div class="box"><h2>Ímpeto</h2>
+    <div class="pipbtn" id="pipbtn"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" data-r="+1">Falhei (+1)</button><button class="btn" data-r="-1">Gastar 1 (+d4)</button><button class="btn" id="g2" data-r="-2">Gastar 2 (+1d8)</button><button class="btn" data-r="-3">Gastar 3</button>
+    ${ex.map(g => `<button class="btn red" data-r="-${+g.n}">Gastar ${+g.n} (${esc(g.nome)})</button>`).join("")}</div>
+    <div class="row"><button class="btn" data-r="0">Esvaziar (fim da cena)</button></div>
+    <p class="note">Gastar 3: +1 passo num atributo até o fim da cena, ou uma ação extra em conflito. Toque nos espaços para marcar direto.</p></div>`;
+  return `<div class="box"><h2>Análise</h2>
+    <div class="pipbtn analise" id="pipbtn"></div>
+    <div class="row" style="margin-top:10px"><button class="btn pur" data-r="ganho" id="ganho">Ação: +2</button><button class="btn" data-r="+1">+1</button><button class="btn" data-r="-1">Gastar 1 (±1 num dado)</button></div>
+    <div class="row"><button class="btn" data-r="0">Zerar (fim da cena)</button></div>
+    <p class="note">Gaste depois de rolar: cada marcador muda um dado em +1 ou −1, sem passar do máximo do dado. Toque nos marcadores para marcar direto.</p></div>`;
+}
 function painel(p){
   document.body.classList.remove("ov");
   app.innerHTML = `<a class="back" href="#">← Mesa</a><p class="state" id="st"></p>
@@ -217,6 +253,7 @@ function painel(p){
       <div class="row"><span class="k">PD</span><button class="btn red" data-a="pd-">Perde</button><button class="btn grn" data-a="pd+">Recupera</button></div>
       <div class="row"><span class="k">Temp.</span><button class="btn pur" data-a="tmp+">+ PV temp.</button><button class="btn" data-a="tmp0">Zerar temp.</button></div>
       <p class="note">O dano sai primeiro dos PV temporários, depois dos PV.</p></div>
+    ${p.recurso ? recBox(p) : ""}
     <div class="box"><h2>Medo e condições</h2>
       <div class="row"><span class="k">Pavor</span><select id="pavor" aria-label="Dado de pavor"><option value="0">Sem pavor</option><option value="6">d6</option><option value="8">d8</option><option value="10">d10</option><option value="12">d12</option></select></div>
       <div class="conds" id="conds">${CONDS.map(c => `<label><input type="checkbox" value="${esc(c)}">${esc(c)}</label>`).join("")}</div>
@@ -239,6 +276,12 @@ function painel(p){
     $("pavor").value = String(s.pavor || 0);
     if ($("arte")) $("arte").value = s.arte;
     document.querySelectorAll("#conds input").forEach(i => { i.checked = s.conds.includes(i.value); });
+    if (p.recurso) { const mx = recMax(p, s), pb = $("pipbtn");
+      if (pb.children.length !== mx) { pb.innerHTML = Array.from({length:mx}, (_, i) => `<button type="button" aria-label="${i + 1}" data-v="${i + 1}">${i + 1}</button>`).join(""); }
+      [...pb.children].forEach((b, i) => b.classList.toggle("on", i < s.rec));
+      app.querySelectorAll("[data-r]").forEach(b => { const r = b.dataset.r; if (r.startsWith("-")) b.disabled = s.rec < -r; });
+      if ($("g2")) $("g2").hidden = s.nivel < 6;
+      if ($("ganho")) $("ganho").textContent = "Ação: +" + REC.analise.ganho(s.nivel); }
     for (const k of ["pvMax","pdMax","nivel"]) if (document.activeElement !== $(k)) $(k).value = s[k];
   }));
   const n = () => clamp($("amt").value, 1, 999);
@@ -251,6 +294,16 @@ function painel(p){
     "tmp0": s => ({...s, temp:0})
   };
   app.querySelectorAll("[data-a]").forEach(b => b.addEventListener("click", () => change(p, act[b.dataset.a])));
+  if (p.recurso) {
+    app.querySelectorAll("[data-r]").forEach(b => b.addEventListener("click", () => { const r = b.dataset.r;
+      change(p, s => { const mx = recMax(p, s);
+        if (r === "0") return {...s, rec:0};
+        if (r === "ganho") return {...s, rec:clamp(s.rec + REC.analise.ganho(s.nivel), 0, mx)};
+        const d = +r; if (d < 0 && s.rec < -d) return s;
+        return {...s, rec:clamp(s.rec + d, 0, mx)}; }); }));
+    $("pipbtn").addEventListener("click", e => { const v = +e.target.dataset.v; if (!v) return;
+      change(p, s => ({...s, rec: s.rec === v ? v - 1 : v})); });
+  }
   $("pavor").addEventListener("change", e => change(p, s => ({...s, pavor:+e.target.value})));
   if ($("arte")) $("arte").addEventListener("change", e => change(p, s => ({...s, arte:e.target.value})));
   $("conds").addEventListener("change", e => { const c = e.target.value, on = e.target.checked;

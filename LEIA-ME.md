@@ -51,7 +51,7 @@ Para atualizar depois (personagem novo, arte nova): suba os arquivos de novo no 
 
 ## No OBS
 1. **Fontes → + → Navegador**.
-2. URL: o link do overlay. Largura **620**, altura **280** (equipe: largura 1300, altura 600).
+2. URL: o link do overlay. Largura **620**, altura **320** (equipe: largura 1300, altura 900).
 3. O fundo já é transparente: o card flutua sobre a câmera ou a cena.
 4. No Discord: OBS → **Iniciar câmera virtual**; no Discord, **Voz e vídeo → Câmera → OBS Virtual Camera**. Ou transmita a janela do OBS com o **Go Live**.
 
@@ -64,3 +64,8 @@ Se o card não atualizar no OBS, clique com o botão direito na fonte → **Atua
 4. Suba os arquivos no GitHub. O painel fica em `#p-ID` e o overlay em `#o-ID`.
 
 Mudou o PV ou o PD máximo ao subir de nível? O jogador ajusta em **Ficha → Máximos e nível**, no próprio painel.
+
+## Ímpeto e Análise
+Os Executores (Arthur, Lázaro) têm a barra de **Ímpeto** no painel e no overlay: 5 espaços, ou 7 a partir do nível 6, quando aparece o botão "Gastar 2 (+1d8)". O Lázaro tem também o botão **Sangria** (5 espaços).
+A Analista (Diana) tem os marcadores de **Análise**: a ação dá 2 (3 a partir do nível 6), com máximo de 4 (6 a partir do nível 6).
+Para dar a barra a outro personagem, acrescente `recurso: { tipo: "impeto" }` ou `recurso: { tipo: "analise" }` no `personagens.js`.
